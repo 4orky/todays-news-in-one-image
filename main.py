@@ -70,10 +70,16 @@ def _resolve_font(name):
 
 
 def font(name, size):
+    """Load *name* at *size*.  Never raise: if no usable font file is
+    found anywhere, fall back to Pillow's built-in default font so a
+    missing font can only degrade the drawing, never fail the run."""
     path = _resolve_font(name)
-    if path is None:
-        raise IOError("font not found (bundled or system): %s" % name)
-    return ImageFont.truetype(path, size)
+    if path is not None:
+        try:
+            return ImageFont.truetype(path, size)
+        except (IOError, OSError):
+            pass
+    return ImageFont.load_default()
 
 
 def wrap(draw, text, fnt, max_w):
